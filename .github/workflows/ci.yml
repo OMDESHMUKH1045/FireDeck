@@ -12,8 +12,8 @@ jobs:
     timeout-minutes: 15
     env:
       QT_QPA_PLATFORM: offscreen
-      XDG_CONFIG_HOME: ${{ runner.temp }}/firedeck-config
-      XDG_DATA_HOME: ${{ runner.temp }}/firedeck-data
+      XDG_CONFIG_HOME: /tmp/firedeck-ci-config
+      XDG_DATA_HOME: /tmp/firedeck-ci-data
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
