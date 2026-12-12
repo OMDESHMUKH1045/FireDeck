@@ -30,7 +30,7 @@ These are captures of the running native desktop app with a connected Fire TV St
 | Monitoring | Live CPU, available RAM, swap, storage, uptime and optional temperature; SQLite history with session IDs, retention and CSV/JSON export |
 | Remote | D-pad, Home, Back, Menu and media keys; keyboard shortcuts |
 | Applications | Package list, version and system/user details, running/launcher checks, launch, confirmed force stop/restart/uninstall, settings, APK extraction and favourites |
-| APK installer | Local binary manifest and ABI inspection, API/storage compatibility checks, explicit install or reinstall |
+| APK installer | Local binary manifest and ABI inspection, API/storage compatibility checks, explicit, cancellable install or reinstall |
 | Files | Local and `/sdcard` browsing, upload/download, new folder, rename, nonrecursive delete and folder filter |
 | Mirror and capture | scrcpy quality presets, screenshots, local preview and MP4 recording with audio disabled for Android 9 |
 | Processes and logs | Read-only process RSS/state/foreground indication; bounded live logcat, filters, redacted export and BitChord diagnostic capture |

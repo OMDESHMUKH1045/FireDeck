@@ -99,6 +99,11 @@ class FeaturePages:
         self.apk_progress.setValue(0)
         layout.addWidget(self.apk_progress)
         layout.addWidget(button("Install on selected device", self.install_apk, True))
+        self.apk_cancel = button("Cancel install", self.cancel_apk_install)
+        self.apk_cancel.setEnabled(False)
+        layout.addWidget(self.apk_cancel)
+        self.apk_process = None
+        self.apk_cancelled = False
         self.stack.addWidget(w)
 
     def browse_apk(self):
@@ -147,6 +152,8 @@ class FeaturePages:
         self.apk_issues = issues
 
     def install_apk(self):
+        if self.apk_process and self.apk_process.state() != QProcess.ProcessState.NotRunning:
+            return self.show_error("An APK install is already running")
         info = getattr(self, "selected_apk", None)
         if not info:
             return self.show_error("Select an APK first")
@@ -164,21 +171,59 @@ class FeaturePages:
             return
         serial = self.serial
         self.apk_progress.setRange(0, 0)
+        self.apk_cancelled = False
+        self.apk_cancel.setEnabled(True)
+        self.apk_process = QProcess(self)
+        process = self.apk_process
+        process.finished.connect(lambda code, status: self._apk_finished(process, serial, code))
+        process.errorOccurred.connect(lambda error: self._apk_error(process))
+        process.start("adb", ["-s", serial, "install", "-r", str(info.path)])
+        self.status.showMessage("Installing APK…")
+        QTimer.singleShot(300000, lambda: self._apk_timeout(process))
 
-        def done(result):
-            self.apk_progress.setRange(0, 1)
-            self.apk_progress.setValue(1)
-            self.status.showMessage(result or "Install completed", 8000)
-            self.refresh_apps()
+    def _apk_timeout(self, process):
+        if process is self.apk_process and process.state() != QProcess.ProcessState.NotRunning:
+            self.cancel_apk_install()
+            self.show_error("APK install timed out after five minutes")
 
-        def err(msg):
-            self.apk_progress.setRange(0, 1)
+    def _apk_error(self, process):
+        if process is not self.apk_process:
+            return
+        self.apk_progress.setRange(0, 1)
+        self.apk_progress.setValue(0)
+        self.apk_cancel.setEnabled(False)
+        self.apk_process = None
+        self.show_error(process.errorString())
+
+    def _apk_finished(self, process, serial, code):
+        if process is not self.apk_process:
+            return
+        output = bytes(process.readAllStandardOutput()).decode("utf-8", "replace")
+        error = bytes(process.readAllStandardError()).decode("utf-8", "replace")
+        self.apk_progress.setRange(0, 1)
+        self.apk_cancel.setEnabled(False)
+        if self.apk_cancelled:
             self.apk_progress.setValue(0)
-            self.show_error(msg)
+            self.status.showMessage("APK install cancelled", 6000)
+        elif code == 0 and "Success" in output:
+            self.apk_progress.setValue(1)
+            self.status.showMessage("APK installed successfully", 8000)
+            if serial == self.serial:
+                self.refresh_apps()
+        else:
+            self.apk_progress.setValue(0)
+            self.show_error((error or output or f"ADB exit {code}").strip()[:300])
+        self.apk_process = None
 
-        self.work(
-            lambda: Adb(serial).text(["install", "-r", str(info.path)], timeout=300), done, err
-        )
+    def cancel_apk_install(self):
+        process = self.apk_process
+        if process and process.state() != QProcess.ProcessState.NotRunning:
+            self.apk_cancelled = True
+            process.terminate()
+            process.waitForFinished(2000)
+            if process.state() != QProcess.ProcessState.NotRunning:
+                process.kill()
+                process.waitForFinished(2000)
 
     def _files(self):
         w, layout = self.page(

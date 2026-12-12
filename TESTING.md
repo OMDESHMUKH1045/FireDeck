@@ -2,7 +2,7 @@
 
 ## Automated checks · 2026-12-12
 
-- `PYTHONPATH=desktop/src QT_QPA_PLATFORM=offscreen pytest -q desktop/tests` → **13 passed**.
+- `PYTHONPATH=desktop/src QT_QPA_PLATFORM=offscreen pytest -q desktop/tests` → **14 passed**.
 - Ruff lint and format checks pass on `desktop/src` and `desktop/tests`.
 - Tests cover serial-scoped ADB calls, input validation, binary APK manifest parsing with a synthetic fixture, ABI/API compatibility, remote path safety and quoting, user-app uninstall protection, metrics and log parsers, SQLite history/export, private config persistence and Qt page construction.
 

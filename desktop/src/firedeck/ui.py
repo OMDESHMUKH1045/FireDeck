@@ -682,6 +682,7 @@ class Window(FeaturePages, QMainWindow):
 
     def activate(self, device: Device):
         if self.serial and self.serial != device.serial:
+            self.cancel_apk_install()
             self.stop_logs()
             self.stop_mirror()
             self.recording_path = None
@@ -972,6 +973,7 @@ class Window(FeaturePages, QMainWindow):
         self.mirror_status.setText("Not running")
 
     def closeEvent(self, event):
+        self.cancel_apk_install()
         self.stop_logs()
         self.stop_mirror()
         super().closeEvent(event)
