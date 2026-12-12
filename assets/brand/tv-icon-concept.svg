@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" role="img" aria-label="FireDeck TV icon concept">
+<rect width="320" height="180" rx="26" fill="#15181e"/>
+<rect x="36" y="24" width="248" height="132" rx="18" fill="#22262e" stroke="#626b76" stroke-width="4"/>
+<path d="M160 42c-2 35-28 42-27 65 3 10 10 17 20 18-5-13 1-25 13-36 0 15 19 23 18 39-1 21-18 34-38 34-24 0-42-18-42-42 0-31 31-58 56-78Z" fill="#ff873d"/>
+<circle cx="240" cy="47" r="8" fill="#79d8a1"/>
+</svg>

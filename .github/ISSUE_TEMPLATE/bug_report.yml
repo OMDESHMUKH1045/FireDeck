@@ -1,0 +1,30 @@
+name: Bug report
+description: Report a reproducible FireDeck problem
+body:
+  - type: markdown
+    attributes:
+      value: "Remove secrets, tokens, MAC addresses, private IPs, account details and unredacted logs before posting."
+  - type: input
+    id: version
+    attributes:
+      label: FireDeck version
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: TV model and Android/Fire OS version
+      placeholder: AFTSS, Fire OS 7
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true

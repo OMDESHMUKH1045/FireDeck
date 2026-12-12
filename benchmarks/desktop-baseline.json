@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-12",
+  "duration_s": 10.0,
+  "desktop_cpu_one_core_percent": 1.8,
+  "desktop_rss_mib": 113.6,
+  "notes": "GUI open with connected dashboard polling every 4 seconds"
+}

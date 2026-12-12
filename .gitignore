@@ -1,0 +1,32 @@
+# Python and local tooling
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+*.rpm
+*.AppImage
+
+# Private local data and device captures
+*.db
+*.sqlite*
+*.log
+*.apk
+*.mp4
+*.mkv
+*.env
+.env.*
+config.json
+*diagnostics*.json
+*diagnostics*.txt
+*logcat*.txt
+adbkey*
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store

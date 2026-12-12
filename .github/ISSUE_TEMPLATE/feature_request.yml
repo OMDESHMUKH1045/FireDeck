@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest a FireDeck improvement
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include secrets, tokens, MAC addresses, private IPs, credentials or unredacted logs."
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should FireDeck help you do?
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Device and safety constraints

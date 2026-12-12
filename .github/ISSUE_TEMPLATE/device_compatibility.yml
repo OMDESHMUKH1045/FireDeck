@@ -1,0 +1,32 @@
+name: Device compatibility
+description: Report a tested Fire TV or Android TV model
+body:
+  - type: markdown
+    attributes:
+      value: "Report only non-sensitive model/version facts. Remove serials, private IPs, MAC addresses, tokens, credentials and unredacted logs. Do not flash firmware for this report."
+  - type: input
+    id: model
+    attributes:
+      label: Commercial model and Android model identifier
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Android or Fire OS version
+    validations:
+      required: true
+  - type: checkboxes
+    id: tested
+    attributes:
+      label: Features tested
+      options:
+        - label: ADB connection
+        - label: Metrics
+        - label: Remote
+        - label: App listing and launch
+        - label: scrcpy
+  - type: textarea
+    id: notes
+    attributes:
+      label: Results and limitations

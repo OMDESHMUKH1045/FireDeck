@@ -1,0 +1,9 @@
+{
+  "version": "0.2.0",
+  "date": "2026-12-12",
+  "measurement": "connected dashboard, 30-second process sample",
+  "duration_s": 30.0,
+  "cpu_percent_of_one_core": 2.43,
+  "rss_mib": 122.3,
+  "notes": "Includes SQLite telemetry persistence; no live log streaming or scrcpy during sample."
+}
