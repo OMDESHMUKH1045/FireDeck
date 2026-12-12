@@ -6,7 +6,7 @@
 
 **A local, native control center for Fire TV and Android TV devices.**
 
-[Quick start](#quick-start) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Contributing](.github/CONTRIBUTING.md)
 
 </div>
 
@@ -36,7 +36,7 @@ These are captures of the running native desktop app with a connected Fire TV St
 | Processes and logs | Read-only process RSS/state/foreground indication; bounded live logcat, filters, redacted export and BitChord diagnostic capture |
 | Diagnostics | Hardware, firmware, memory, storage, WebView, display and boot security report |
 
-Some Android properties and package resources are not available through ordinary ADB access. FireDeck shows **Unavailable** when it cannot obtain a reading. See [known limitations](KNOWN_LIMITATIONS.md).
+Some Android properties and package resources are not available through ordinary ADB access. FireDeck shows **Unavailable** when it cannot obtain a reading. See [known limitations](docs/technical/KNOWN_LIMITATIONS.md).
 
 ### Project status
 
@@ -74,7 +74,7 @@ python3 -m venv .venv
 .venv/bin/firedeck
 ```
 
-ADB and scrcpy remain separate system packages. See [installation details](INSTALLATION.md). The source run script remains available for development.
+ADB and scrcpy remain separate system packages. See [installation details](docs/getting-started/INSTALLATION.md). The source run script remains available for development.
 
 ## ADB setup and usage
 
@@ -87,25 +87,33 @@ Use **Overview** for live readings, **Performance** for local history, **Applica
 
 ## Architecture and performance
 
-The [architecture](ARCHITECTURE.md) separates the native Qt interface, serial-scoped ADB client, parsers, SQLite telemetry store and external scrcpy process. Device calls run in workers or a managed process so the UI stays responsive.
+The [architecture](docs/development/ARCHITECTURE.md) separates the native Qt interface, serial-scoped ADB client, parsers, SQLite telemetry store and external scrcpy process. Device calls run in workers or a managed process so the UI stays responsive.
 
-On the development laptop, a **30-second connected-dashboard sample** measured **122.3 MiB RSS** and **2.43% of one CPU core** with SQLite persistence enabled. This is a short measurement, not a sustained idle claim. See [benchmarks](BENCHMARKS.md) for context and the earlier 0.1.0 baseline.
+On the development laptop, a **30-second connected-dashboard sample** measured **122.3 MiB RSS** and **2.43% of one CPU core** with SQLite persistence enabled. This is a short measurement, not a sustained idle claim. See [benchmarks](docs/technical/BENCHMARKS.md) for context and the earlier 0.1.0 baseline.
 
 ## Roadmap
 
-Next priorities: improve app labels/icons and APK size reporting, transfer progress, richer process metrics, log filtering and performance profiling. FireDeck TV follows after the desktop tools stabilize. The custom OS track remains a compatibility and recovery research project. See the [roadmap](ROADMAP.md) and [OS feasibility report](os-research/feasibility-report.md).
+Next priorities: improve app labels/icons and APK size reporting, transfer progress, richer process metrics, log filtering and performance profiling. FireDeck TV follows after the desktop tools stabilize. The custom OS track remains a compatibility and recovery research project. See the [roadmap](docs/project/ROADMAP.md) and [OS feasibility report](os-research/feasibility-report.md).
 
 ## Security and privacy
 
-FireDeck stores profiles and telemetry locally. It does not collect account credentials or send telemetry to a cloud service. ADB TCP access should remain on a trusted LAN. Logs may contain sensitive information, so the viewer and export redact common tokens, URLs, email addresses, MAC addresses and IPs; redaction is best effort. Review exports before sharing. See [SECURITY.md](SECURITY.md).
+FireDeck stores profiles and telemetry locally. It does not collect account credentials or send telemetry to a cloud service. ADB TCP access should remain on a trusted LAN. Logs may contain sensitive information, so the viewer and export redact common tokens, URLs, email addresses, MAC addresses and IPs; redaction is best effort. Review exports before sharing. See [security policy](.github/SECURITY.md).
 
 ## Contributing and license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SUPPORT.md](SUPPORT.md), and the issue templates. Original FireDeck source and artwork are under the [MIT License](LICENSE). Third-party components have their own terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+See [contributing](.github/CONTRIBUTING.md), [support](.github/SUPPORT.md), and the issue templates. Original FireDeck source and artwork are under the [MIT License](LICENSE). Third-party components have their own terms; see [third-party notices](docs/project/THIRD_PARTY_NOTICES.md).
 
 ## Documentation
 
-[Installation](INSTALLATION.md) · [Development](DEVELOPMENT.md) · [Testing](TESTING.md) · [Architecture](ARCHITECTURE.md) · [Hardware](HARDWARE.md) · [Benchmarks](BENCHMARKS.md) · [Known limitations](KNOWN_LIMITATIONS.md) · [Changelog](CHANGELOG.md)
+**Getting Started:** [Installation](docs/getting-started/INSTALLATION.md)
+
+**Development:** [Development](docs/development/DEVELOPMENT.md) · [Testing](docs/development/TESTING.md) · [Architecture](docs/development/ARCHITECTURE.md)
+
+**Technical:** [Hardware](docs/technical/HARDWARE.md) · [Benchmarks](docs/technical/BENCHMARKS.md) · [Known limitations](docs/technical/KNOWN_LIMITATIONS.md)
+
+**Project:** [Roadmap](docs/project/ROADMAP.md) · [Changelog](docs/project/CHANGELOG.md) · [Third-party notices](docs/project/THIRD_PARTY_NOTICES.md)
+
+**Community:** [Contributing](.github/CONTRIBUTING.md) · [Code of conduct](.github/CODE_OF_CONDUCT.md) · [Security](.github/SECURITY.md) · [Support](.github/SUPPORT.md)
 
 ## Acknowledgements
 
