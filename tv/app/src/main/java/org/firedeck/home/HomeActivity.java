@@ -109,6 +109,17 @@ public final class HomeActivity extends Activity {
 
     @Override protected void onResume() { super.onResume(); reload(); }
 
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN && event.getKeyCode() == KeyEvent.KEYCODE_MENU) {
+            View focused = getCurrentFocus();
+            if (focused != null && focused.getTag() instanceof AppEntry) {
+                toggleFavourite((AppEntry) focused.getTag());
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
     private void reload() {
         PackageManager pm = getPackageManager();
         Map<String, AppEntry> byPackage = new HashMap<>();
@@ -157,7 +168,7 @@ public final class HomeActivity extends Activity {
             LinearLayout card = new LinearLayout(HomeActivity.this);
             card.setOrientation(LinearLayout.HORIZONTAL); card.setGravity(Gravity.CENTER_VERTICAL);
             card.setPadding(dp(12), 0, dp(12), 0); card.setBackground(tile());
-            card.setFocusable(true); card.setContentDescription(app.name);
+            card.setFocusable(true); card.setContentDescription(app.name); card.setTag(app);
             android.widget.ImageView icon = new android.widget.ImageView(HomeActivity.this); icon.setImageDrawable(app.icon);
             card.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(42)));
             TextView name = label((prefs.getBoolean("fav:" + app.pkg, false) ? "★ " : "") + app.name, 18, Color.WHITE);

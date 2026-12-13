@@ -1,0 +1,65 @@
+name: Android TV
+
+on:
+  push:
+    paths:
+      - '.github/workflows/android-tv.yml'
+      - 'os/scripts/**'
+      - 'tv/app/**'
+  pull_request:
+    paths:
+      - '.github/workflows/android-tv.yml'
+      - 'os/scripts/**'
+      - 'tv/app/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  home-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Inspect standard runner
+        run: |
+          df -h .
+          free -h
+          printf 'ANDROID_HOME=%s\n' "$ANDROID_HOME"
+          if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
+            echo 'KVM unavailable on this standard runner' >&2
+            exit 1
+          fi
+          ls -l /dev/kvm
+      - name: Install SDK build components
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build and inspect Home APK
+        run: |
+          ANDROID_SDK_ROOT="$ANDROID_HOME" ./os/scripts/build-home.sh
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging os/build/home/FireDeckHome-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify os/build/home/FireDeckHome-debug.apk
+      - name: Run Android TV emulator checks
+        uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
+        with:
+          api-level: 36
+          target: android-tv
+          arch: x86_64
+          profile: tv_1080p
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim
+          script: python3 os/scripts/verify-home-runtime.py
+      - name: Upload virtual test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: firedeck-android-tv-evidence
+          path: os/build/evidence/
+          if-no-files-found: ignore
+          retention-days: 3
