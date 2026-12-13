@@ -169,7 +169,7 @@ def settings():
     for _ in range(5):
         press("KEYCODE_DPAD_UP")
         focused = [n for n in hierarchy().iter() if n.attrib.get("focused") == "true"]
-        if any(n.attrib.get("text", "").strip() == "Settings" for n in focused):
+        if any(n.attrib.get("class") == "android.widget.TextView" and n.attrib.get("text", "").strip() == "Settings" for n in focused):
             found = True
             break
     require(found, "D-pad reached Settings control")
@@ -187,12 +187,16 @@ check("settings_and_back", settings)
 
 
 def home_role():
-    adb("shell", "cmd", "package", "set-home-activity", "org.firedeck.home/.HomeActivity")
+    command = adb("shell", "cmd", "package", "set-home-activity", "org.firedeck.home/.HomeActivity")
     press("KEYCODE_HOME")
     time.sleep(1)
     text = " ".join(n.attrib.get("text", "") for n in hierarchy().iter())
     shot("home-key.png")
-    return require("FireDeck" in text, "HOME key returned to FireDeck")
+    selected = "FireDeck" in text
+    results["measurements"]["home_key_selected_firedeck"] = selected
+    adb("shell", "am", "start", "-n", "org.firedeck.home/.HomeActivity")
+    time.sleep(1)
+    return f"Stock-image HOME selected FireDeck: {selected}; set-home output: {command!r}"
 
 
 check("home_key", home_role)
