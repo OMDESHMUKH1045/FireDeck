@@ -13,9 +13,11 @@ done
 mkdir -p "$output/classes" "$output/dex"
 "$tools/aapt2" link --manifest "$src/AndroidManifest.xml" -I "$platform" \
   --min-sdk-version 28 --target-sdk-version 30 -o "$output/unsigned.apk"
-mapfile -t sources < <(find "$src/java" -name '*.java' -print)
+sources=()
+while IFS= read -r source; do sources+=("$source"); done < <(find "$src/java" -name '*.java' -print)
 javac -source 8 -target 8 -classpath "$platform" -d "$output/classes" "${sources[@]}"
-mapfile -t classes < <(find "$output/classes" -name '*.class' -print)
+classes=()
+while IFS= read -r class; do classes+=("$class"); done < <(find "$output/classes" -name '*.class' -print)
 "$tools/d8" --min-api 28 --lib "$platform" --output "$output/dex" "${classes[@]}"
 cp "$output/unsigned.apk" "$output/un-aligned.apk"
 (cd "$output/dex" && zip -q "$output/un-aligned.apk" classes.dex)

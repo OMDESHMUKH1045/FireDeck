@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   home-runtime:
-    runs-on: ubuntu-24.04
+    runs-on: macos-15-intel
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
@@ -31,11 +31,7 @@ jobs:
           df -h .
           free -h
           printf 'ANDROID_HOME=%s\n' "$ANDROID_HOME"
-          if [[ ! -r /dev/kvm || ! -w /dev/kvm ]]; then
-            echo 'KVM unavailable on this standard runner' >&2
-            exit 1
-          fi
-          ls -l /dev/kvm
+          sysctl -n machdep.cpu.brand_string
       - name: Install SDK build components
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
