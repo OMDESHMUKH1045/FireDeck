@@ -21,8 +21,10 @@ results = {"serial": SERIAL, "checks": {}, "measurements": {}}
 
 def adb(*args, timeout=60, binary=False):
     p = subprocess.run(
-        ["adb", "-s", SERIAL, *args], capture_output=True, timeout=timeout, check=True
+        ["adb", "-s", SERIAL, *args], capture_output=True, timeout=timeout
     )
+    if p.returncode:
+        raise RuntimeError(f"adb {' '.join(args)}: {p.stderr.decode(errors='replace').strip()}")
     return p.stdout if binary else p.stdout.decode(errors="replace").strip()
 
 
@@ -62,7 +64,29 @@ def press(key):
     time.sleep(0.6)
 
 
-check("boot", lambda: require(adb("shell", "getprop", "sys.boot_completed") == "1", "Android boot completed"))
+def stable_boot():
+    deadline = time.monotonic() + 180
+    stable = 0
+    last = "not connected"
+    while time.monotonic() < deadline:
+        try:
+            if adb("shell", "getprop", "sys.boot_completed", timeout=10) == "1":
+                adb("shell", "pm", "list", "packages", timeout=20)
+                stable += 1
+                if stable >= 3:
+                    return "Boot and package manager stable across three checks"
+            else:
+                stable = 0
+        except Exception as exc:
+            stable = 0
+            last = str(exc)
+        time.sleep(5)
+    raise RuntimeError(f"Emulator did not stabilize: {last}")
+
+
+check("boot", stable_boot)
+if not results["checks"]["boot"]["passed"]:
+    raise SystemExit("Emulator boot was not stable; see report.json")
 check("api", lambda: require(int(adb("shell", "getprop", "ro.build.version.sdk")) >= 28, "API >= 28"))
 apk = ROOT / "os/build/home/FireDeckHome-debug.apk"
 results["measurements"]["apk_bytes"] = apk.stat().st_size
@@ -150,14 +174,25 @@ def settings():
 
 check("settings_and_back", settings)
 check("lifecycle", lambda: require(bool(adb("shell", "pidof", "org.firedeck.home")), "Process remains alive"))
-mem = adb("shell", "dumpsys", "meminfo", "org.firedeck.home", timeout=90)
-for key, pattern in {"total_pss_kib": r"TOTAL PSS:\s*(\d+)", "java_heap_kib": r"Java Heap:\s*(\d+)"}.items():
-    match = re.search(pattern, mem)
-    if match:
-        results["measurements"][key] = int(match.group(1))
-log = adb("logcat", "-d", "-t", "400", "-s", "AndroidRuntime:E", timeout=60)
-(OUT / "android-runtime.txt").write_text(log + "\n")
-check("no_crash", lambda: require("FATAL EXCEPTION" not in log, "No AndroidRuntime fatal exception"))
+def memory():
+    mem = adb("shell", "dumpsys", "meminfo", "org.firedeck.home", timeout=90)
+    for key, pattern in {"total_pss_kib": r"TOTAL PSS:\s*(\d+)", "java_heap_kib": r"Java Heap:\s*(\d+)"}.items():
+        match = re.search(pattern, mem)
+        if match:
+            results["measurements"][key] = int(match.group(1))
+    return require("total_pss_kib" in results["measurements"], "PSS captured")
+
+
+check("memory", memory)
+
+
+def no_crash():
+    log = adb("logcat", "-d", "-t", "400", "-s", "AndroidRuntime:E", timeout=60)
+    (OUT / "android-runtime.txt").write_text(log + "\n")
+    return require("FATAL EXCEPTION" not in log, "No AndroidRuntime fatal exception")
+
+
+check("no_crash", no_crash)
 (OUT / "report.json").write_text(json.dumps(results, indent=2) + "\n")
 failed = [name for name, value in results["checks"].items() if not value["passed"]]
 print(json.dumps(results, indent=2))
