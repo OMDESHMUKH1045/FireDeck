@@ -75,6 +75,20 @@ public final class HomeActivity extends Activity {
         search.setTextSize(18);
         search.setPadding(dp(18), 0, dp(18), 0);
         search.setBackground(tile());
+        search.setOnKeyListener((v, key, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && key == KeyEvent.KEYCODE_DPAD_UP) {
+                settings.requestFocus();
+                return true;
+            }
+            return false;
+        });
+        settings.setOnKeyListener((v, key, event) -> {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && key == KeyEvent.KEYCODE_DPAD_DOWN) {
+                search.requestFocus();
+                return true;
+            }
+            return false;
+        });
         LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(-1, dp(50));
         searchParams.setMargins(0, dp(12), 0, dp(20));
         root.addView(search, searchParams);

@@ -165,6 +165,18 @@ check("search", search)
 
 
 def settings():
+    # Restart to dismiss the TV keyboard and test navigation from a fresh Home.
+    adb("shell", "am", "force-stop", "org.firedeck.home")
+    adb("shell", "am", "start", "-n", "org.firedeck.home/.HomeActivity")
+    time.sleep(1)
+    tile_focused = False
+    for _ in range(8):
+        press("KEYCODE_DPAD_DOWN")
+        focused = [n for n in hierarchy().iter() if n.attrib.get("focused") == "true"]
+        if any(n.attrib.get("content-desc") for n in focused):
+            tile_focused = True
+            break
+    require(tile_focused, "D-pad reached app grid from fresh Home")
     found = False
     for _ in range(5):
         press("KEYCODE_DPAD_UP")
@@ -173,6 +185,7 @@ def settings():
             found = True
             break
     require(found, "D-pad reached Settings control")
+    shot("settings-focused.png")
     press("KEYCODE_DPAD_CENTER")
     time.sleep(1)
     shot("settings.png")
