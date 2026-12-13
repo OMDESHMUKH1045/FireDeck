@@ -1,0 +1,8 @@
+// Portable FireDeck Home application for an AOSP or LineageOS source tree.
+android_app {
+    name: "FireDeckHome",
+    srcs: ["src/main/java/**/*.java"],
+    manifest: "src/main/AndroidManifest.xml",
+    sdk_version: "current",
+    min_sdk_version: "28",
+}

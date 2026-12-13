@@ -6,7 +6,7 @@
 
 **A local, native control center for Fire TV and Android TV devices.**
 
-[Quick start](#quick-start) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Contributing](.github/CONTRIBUTING.md)
+[Quick start](#quick-start) · [Desktop features](#firedeck-desktop-features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Contributing](.github/CONTRIBUTING.md)
 
 </div>
 
@@ -22,7 +22,7 @@ These are captures of the running native desktop app with a connected Fire TV St
 |---|---|
 | ![FireDeck overview](assets/screenshots/desktop-overview.png) | ![FireDeck performance history](assets/screenshots/performance-history.png) |
 
-## Features
+## FireDeck Desktop features
 
 | Area | Current 0.2.0 behavior |
 |---|---|
@@ -38,11 +38,17 @@ These are captures of the running native desktop app with a connected Fire TV St
 
 Some Android properties and package resources are not available through ordinary ADB access. FireDeck shows **Unavailable** when it cannot obtain a reading. See [known limitations](docs/technical/KNOWN_LIMITATIONS.md).
 
-### Project status
+## FireDeck OS — experimental development
 
-- **FireDeck Desktop:** active development; 0.2.0 source release with tested core functions.
-- **FireDeck TV:** planned native API 28 TV app; no APK is published yet.
-- **FireDeck OS:** research only. No custom ROM is installed or verified for the connected locked device.
+FireDeck OS is the primary project track. AOSP Android TV is the virtual development foundation, and a native home component plus product inclusion fragment have been implemented. No complete OS image or physical installation is verified. See [OS development](os/README.md) and the [current checkpoint](os/CHECKPOINT.md).
+
+## FireDeck TV — native system interface
+
+The API 28+ [Home component](tv/app/) provides the portable television interface for the OS prototype: installed-app browsing, search, favourites, remote focus and initial settings links. A compiled development APK is kept local; virtual runtime verification remains pending.
+
+## FireDeck Desktop — management utility
+
+The existing 0.2.0 desktop application remains a management and diagnostic utility. Its feature set is summarized above; new desktop feature work is secondary to OS development.
 
 ## Supported devices
 
@@ -93,7 +99,7 @@ On the development laptop, a **30-second connected-dashboard sample** measured *
 
 ## Roadmap
 
-Next priorities: improve app labels/icons and APK size reporting, transfer progress, richer process metrics, log filtering and performance profiling. FireDeck TV follows after the desktop tools stabilize. The custom OS track remains a compatibility and recovery research project. See the [roadmap](docs/project/ROADMAP.md) and [OS feasibility report](os-research/feasibility-report.md).
+Next priorities: build and run FireDeck Home on an Android TV virtual device, then develop the AOSP TV product integration and measure component behavior. Sheldon hardware adaptation remains an evidence-gated research track. See the [roadmap](docs/project/ROADMAP.md), [OS development checkpoint](os/CHECKPOINT.md), and [OS feasibility report](os-research/feasibility-report.md).
 
 ## Security and privacy
 

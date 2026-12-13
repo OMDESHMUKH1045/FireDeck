@@ -1,6 +1,6 @@
 # Third-party notices
 
-The MIT license in [LICENSE](LICENSE) covers original FireDeck source and artwork in this repository. FireDeck does **not** bundle ADB, scrcpy, Qt, PySide6, Android firmware, Amazon applications, or third-party APKs.
+The MIT license in [LICENSE](../../LICENSE) covers original FireDeck source and artwork in this repository. FireDeck does **not** bundle ADB, scrcpy, Qt, PySide6, Android firmware, Amazon applications, or third-party APKs.
 
 | Component | Role | License / terms | Source |
 |---|---|---|---|

@@ -24,6 +24,7 @@ Use this index to find FireDeck documentation by topic. The project overview, cu
 - [Changelog](project/CHANGELOG.md) — version history.
 - [Third-party notices](project/THIRD_PARTY_NOTICES.md) — licenses and notices for dependencies.
 - [OS research](../os-research/feasibility-report.md) — feasibility findings for the custom OS track.
+- [OS development](../os/README.md) — architecture, build workflow, and current checkpoint.
 
 ## Community
 
