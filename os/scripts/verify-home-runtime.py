@@ -49,9 +49,16 @@ def shot(name):
 
 
 def hierarchy():
-    adb("shell", "uiautomator", "dump", "/sdcard/firedeck-window.xml", timeout=90)
-    raw = adb("exec-out", "cat", "/sdcard/firedeck-window.xml", timeout=30)
-    return ET.fromstring(raw[raw.find("<?xml") :])
+    last = None
+    for _ in range(4):
+        try:
+            adb("shell", "uiautomator", "dump", "/sdcard/firedeck-window.xml", timeout=90)
+            raw = adb("exec-out", "cat", "/sdcard/firedeck-window.xml", timeout=30)
+            return ET.fromstring(raw[raw.find("<?xml") :])
+        except Exception as exc:
+            last = exc
+            time.sleep(2)
+    raise RuntimeError(f"UI hierarchy unavailable after retries: {last}")
 
 
 def center(node):
@@ -158,11 +165,15 @@ check("search", search)
 
 
 def settings():
-    xml = hierarchy()
-    controls = [n for n in xml.iter() if n.attrib.get("text", "").strip() == "Settings" and n.attrib.get("bounds")]
-    require(bool(controls), "Settings control found")
-    x, y = center(controls[0])
-    adb("shell", "input", "tap", str(x), str(y))
+    found = False
+    for _ in range(5):
+        press("KEYCODE_DPAD_UP")
+        focused = [n for n in hierarchy().iter() if n.attrib.get("focused") == "true"]
+        if any(n.attrib.get("text", "").strip() == "Settings" for n in focused):
+            found = True
+            break
+    require(found, "D-pad reached Settings control")
+    press("KEYCODE_DPAD_CENTER")
     time.sleep(1)
     shot("settings.png")
     xml = hierarchy()
@@ -173,13 +184,26 @@ def settings():
 
 
 check("settings_and_back", settings)
+
+
+def home_role():
+    adb("shell", "cmd", "package", "set-home-activity", "org.firedeck.home/.HomeActivity")
+    press("KEYCODE_HOME")
+    time.sleep(1)
+    text = " ".join(n.attrib.get("text", "") for n in hierarchy().iter())
+    shot("home-key.png")
+    return require("FireDeck" in text, "HOME key returned to FireDeck")
+
+
+check("home_key", home_role)
 check("lifecycle", lambda: require(bool(adb("shell", "pidof", "org.firedeck.home")), "Process remains alive"))
 def memory():
     mem = adb("shell", "dumpsys", "meminfo", "org.firedeck.home", timeout=90)
-    for key, pattern in {"total_pss_kib": r"TOTAL PSS:\s*(\d+)", "java_heap_kib": r"Java Heap:\s*(\d+)"}.items():
-        match = re.search(pattern, mem)
+    (OUT / "meminfo.txt").write_text(mem + "\n")
+    for key, pattern in {"total_pss_kib": r"TOTAL PSS:\s*([\d,]+)|^\s*TOTAL\s+([\d,]+)", "java_heap_kib": r"Java Heap:\s*([\d,]+)", "native_heap_kib": r"Native Heap:\s*([\d,]+)"}.items():
+        match = re.search(pattern, mem, re.MULTILINE)
         if match:
-            results["measurements"][key] = int(match.group(1))
+            results["measurements"][key] = int(next(x for x in match.groups() if x).replace(",", ""))
     return require("total_pss_kib" in results["measurements"], "PSS captured")
 
 
