@@ -44,12 +44,12 @@ jobs:
       - name: Run Android TV emulator checks
         uses: ReactiveCircus/android-emulator-runner@c9c93e6ba9c4194322e114c40970d5983d9a07cc # v2.38.0
         with:
-          api-level: 36
+          api-level: 28
           target: android-tv
-          arch: x86_64
+          arch: x86
           profile: tv_1080p
           emulator-boot-timeout: 600
-          emulator-options: -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim
+          emulator-options: -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-metrics
           script: python3 os/scripts/verify-home-runtime.py
       - name: Upload virtual test evidence
         if: always()
