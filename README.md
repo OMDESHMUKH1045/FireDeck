@@ -6,6 +6,8 @@
 
 **A local, native control center for Fire TV and Android TV devices.**
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-238636)](LICENSE) ![Linux](https://img.shields.io/badge/Linux-245997) ![Python](https://img.shields.io/badge/Python-563d86) ![PySide6](https://img.shields.io/badge/PySide6-116466) ![Android TV](https://img.shields.io/badge/Android%20TV-454b55) [![CI](https://github.com/OMDESHMUKH1045/FireDeck/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OMDESHMUKH1045/FireDeck/actions/workflows/ci.yml)
+
 [Quick start](#quick-start) · [Desktop features](#firedeck-desktop-features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Contributing](.github/CONTRIBUTING.md)
 
 </div>
